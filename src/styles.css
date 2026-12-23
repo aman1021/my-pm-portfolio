@@ -26,7 +26,7 @@ a { color: inherit; text-decoration: none; }
 button { color: inherit; }
 ::selection { background: var(--lime); color: #111827; }
 
-.site-shell { overflow: hidden; position: relative; background: var(--bg); }
+.site-shell { overflow: clip; position: relative; background: var(--bg); }
 .scroll-progress { position: fixed; inset: 0 auto auto 0; width: 100%; height: 3px; background: var(--lime); transform-origin: left; z-index: 100; }
 .section-wrap { width: min(1160px, calc(100% - 64px)); margin-inline: auto; }
 .site-header { height: 82px; padding: 0 max(32px, calc((100vw - 1160px) / 2)); display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 50; background: rgba(11, 16, 32, .82); border-bottom: 1px solid rgba(213, 224, 239, .08); backdrop-filter: blur(18px); }
@@ -392,3 +392,326 @@ button { color: inherit; }
     text-align: left;
   }
 }
+
+
+/* =====================================================
+   STICKY STACKED CARDS — SHARED
+===================================================== */
+
+.stacked-card-shell {
+  position: sticky;
+  width: 100%;
+  margin-bottom: clamp(100px, 14vh, 150px);
+  align-self: stretch;
+  transform-origin: center top;
+}
+
+.stacked-card-inner {
+  width: 100%;
+  transform-origin: center top;
+  will-change: transform, filter;
+  backface-visibility: hidden;
+}
+
+/* =====================================================
+   PROJECT STACK
+===================================================== */
+
+.project-grid {
+  display: block;
+  position: relative;
+  padding-bottom: 30vh;
+}
+
+.project-stack-card {
+  max-width: 920px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.project-stack-card .project-card {
+  position: relative;
+  display: grid;
+
+  grid-template-columns:
+    minmax(0, 0.85fr)
+    minmax(0, 1.15fr);
+
+  grid-template-rows: auto 1fr;
+
+  gap: 24px;
+
+  width: 100%;
+  min-height: 470px;
+
+  padding: clamp(24px, 4vw, 42px);
+
+  border-radius: 0;
+  border: 1px solid rgba(211, 223, 242, 0.16);
+
+  background: #151f35;
+
+  box-shadow:
+    0 30px 75px rgba(0, 0, 0, 0.30),
+    0 2px 8px rgba(0, 0, 0, 0.15);
+
+  overflow: hidden;
+}
+
+.project-stack-card .project-card-top {
+  grid-column: 1 / -1;
+  grid-row: 1;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.project-stack-card .project-graphic {
+  grid-column: 1;
+  grid-row: 2;
+
+  height: 100%;
+  min-height: 210px;
+
+  display: grid;
+  place-items: center;
+
+  background:
+    radial-gradient(
+      circle at center,
+      rgba(197, 243, 109, 0.13),
+      transparent 65%
+    ),
+    rgba(255, 255, 255, 0.025);
+
+  border: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.project-stack-card .project-card-bottom {
+  grid-column: 2;
+  grid-row: 2;
+
+  align-self: center;
+  margin-top: 0;
+}
+
+.project-stack-card .project-card-bottom h3 {
+  max-width: 470px;
+
+  margin: 15px 0;
+
+  font-family: 'Manrope', sans-serif;
+  font-size: clamp(23px, 2.5vw, 31px);
+  line-height: 1.2;
+  letter-spacing: -0.045em;
+}
+
+.project-stack-card .project-card-bottom p {
+  max-width: 450px;
+
+  font-size: 12px;
+  line-height: 1.85;
+}
+
+.project-stack-card .project-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 18px;
+  margin-top: 24px;
+}
+
+/* Project graphic movement */
+
+.project-stack-card .graphic-orbit {
+  animation: project-orbit 8s ease-in-out infinite;
+}
+
+.project-stack-card .graphic-orbit-small {
+  animation: project-orbit 11s ease-in-out infinite reverse;
+}
+
+.project-stack-card .graphic-cross {
+  animation: project-rotate 15s linear infinite;
+}
+
+@keyframes project-orbit {
+  0%, 100% {
+    transform: translateY(0) rotate(-28deg);
+  }
+
+  50% {
+    transform: translateY(-13px) rotate(-12deg);
+  }
+}
+
+@keyframes project-rotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Keep each card above the previous card.
+   z-index is assigned inline by StackedCard.tsx. */
+
+.project-stack-card .project-card {
+  transition:
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.project-stack-card .project-card:hover {
+  border-color: rgba(197, 243, 109, 0.48);
+
+  box-shadow:
+    0 35px 90px rgba(0, 0, 0, 0.36);
+}
+
+/* =====================================================
+   EXPERIENCE STACK
+===================================================== */
+
+.experience-layout {
+  align-items: start;
+}
+
+.experience-section .timeline {
+  display: block;
+  position: relative;
+  width: 100%;
+  min-width: 0;
+
+  margin: 0;
+  padding: 0 0 30vh;
+
+  border: 0;
+}
+
+.experience-stack-card {
+  width: 100%;
+  margin-left: 0;
+}
+
+.experience-stack-card .timeline-item {
+  position: relative;
+
+  display: block;
+  width: 100%;
+  min-height: 280px;
+
+  padding: clamp(24px, 3vw, 36px);
+
+  border-radius: 0;
+  border: 1px solid rgba(211, 223, 242, 0.16);
+
+  background:
+    linear-gradient(
+      135deg,
+      rgba(197, 243, 109, 0.065),
+      transparent 52%
+    ),
+    #151f35;
+
+  box-shadow:
+    0 30px 75px rgba(0, 0, 0, 0.30),
+    0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.experience-stack-card .timeline-marker {
+  display: none;
+}
+
+.experience-stack-card .timeline-title-row {
+  margin-top: 17px;
+}
+
+.experience-stack-card .timeline-title-row h3 {
+  font-size: clamp(22px, 2.3vw, 29px);
+  line-height: 1.2;
+}
+
+.experience-stack-card .timeline-content h4 {
+  margin: 10px 0 18px;
+}
+
+.experience-stack-card .timeline-content ul {
+  max-width: 760px;
+  padding-left: 19px;
+  font-size: 12px;
+  line-height: 1.85;
+}
+
+.experience-stack-card .timeline-content li {
+  padding-left: 5px;
+  margin: 9px 0;
+}
+
+/* =====================================================
+   RESPONSIVE
+===================================================== */
+
+@media (max-width: 760px) {
+  .stacked-card-shell {
+    position: relative;
+    top: auto !important;
+    z-index: auto !important;
+
+    margin-bottom: 22px;
+  }
+
+  .stacked-card-inner {
+    transform: none;
+    filter: none !important;
+  }
+
+  .project-grid,
+  .experience-section .timeline {
+    padding-bottom: 0;
+  }
+
+  .project-stack-card {
+    max-width: 100%;
+  }
+
+  .project-stack-card .project-card {
+    display: flex;
+    flex-direction: column;
+
+    min-height: 0;
+    gap: 20px;
+
+    padding: 22px;
+  }
+
+  .project-stack-card .project-graphic {
+    min-height: 130px;
+  }
+
+  .project-stack-card .project-card-bottom {
+    margin-top: 0;
+  }
+
+  .experience-stack-card .timeline-item {
+    min-height: 0;
+    padding: 23px;
+  }
+}
+
+/* =====================================================
+   REDUCED MOTION
+===================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .stacked-card-shell {
+    position: relative;
+    top: auto !important;
+    margin-bottom: 20px;
+  }
+
+  .project-stack-card .graphic-orbit,
+  .project-stack-card .graphic-orbit-small,
+  .project-stack-card .graphic-cross {
+    animation: none !important;
+  }
+}
+

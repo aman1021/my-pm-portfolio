@@ -1,4 +1,9 @@
-import { useState, type ReactNode } from 'react';
+import {
+  createRef,
+  useMemo,
+  useState,
+  type ReactNode
+} from 'react';
 import {
   motion,
   AnimatePresence,
@@ -27,6 +32,7 @@ import {
   X,
 } from 'lucide-react';
 import pdfLinks from './data/project-pdfs.json';
+import StackedCard from './components/StackedCard';
 
 type PdfKey = keyof typeof pdfLinks;
 
@@ -173,7 +179,8 @@ const skillGroups = [
     skills: ['JavaScript', 'TypeScript', 'React.js', 'Next.js', 'Node.js', 'NestJS', 'Redux', 'Prisma', 'Playwright'],
   },
 ];
-
+const RESUME_URL =
+  'https://drive.google.com/file/d/1R0JhNygKUIrTRZTUBuSXbVpFVYAbFCsE/view?usp=drive_link';
 const fadeUp: Variants = {
   hidden: { opacity: 0, y: 24 },
   visible: {
@@ -203,7 +210,20 @@ function App() {
   const reduceMotion = useReducedMotion();
   const { scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 100, damping: 30, mass: 0.2 });
+const projectStackRefs = useMemo(
+  () =>
+    Array.from(
+      { length: projects.length + 1 },
+      () => createRef<HTMLDivElement>()
+    ),
+  []
+);
 
+const experienceStackRefs = useMemo(
+  () =>
+    experience.map(() => createRef<HTMLDivElement>()),
+  []
+);
   const closeMenu = () => setMenuOpen(false);
   const openPdf = (key: PdfKey) => {
     const link = pdfLinks[key];
@@ -256,7 +276,15 @@ function App() {
             </motion.p>
             <motion.div className="hero-actions" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.44, duration: 0.65 }}>
               <a className="button button-primary" href="#work">Explore my work <ArrowDownRight size={17} /></a>
-              <a className="button button-quiet" href={`${import.meta.env.BASE_URL}assets/aman-chandel-resume.pdf`} target="_blank" rel="noreferrer"><Download size={16} /> View resume</a>
+              <a
+                className="button button-quiet"
+                href={RESUME_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <Download size={16} />
+                View resume
+              </a>
             </motion.div>
             <motion.div className="hero-meta" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.65 }}>
               <span><MapPin size={14} /> Bengaluru, India</span>
@@ -320,76 +348,316 @@ function App() {
         </section>
 
         <section className="work-section" id="work">
-          <div className="section-wrap work-wrap">
-            <SectionHeading eyebrow="SELECTED WORK" title={<>A few problems I’ve <em>explored.</em></>} note="Original project decks from my product fellowship. Each PDF is linked as submitted; project content has not been rewritten here." />
+            <div className="section-wrap work-wrap">
 
-            <motion.a className="featured-project" href={openPdf('graduation')} target="_blank" rel="noreferrer" variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.18 }} whileHover={reduceMotion ? undefined : { y: -5 }}>
-              <div className="featured-art" aria-hidden="true">
-                <div className="featured-art-ring ring-a" /><div className="featured-art-ring ring-b" /><div className="featured-art-ring ring-c" />
-                <div className="featured-art-center"><span>RLL</span><small>REASONING<br />LEGIBILITY<br />LAYER</small></div>
-                <span className="featured-art-label label-top">AI / TRUST</span><span className="featured-art-label label-bottom">GRADUATION PROJECT · 2026</span>
-              </div>
-              <div className="featured-copy">
-                <div className="featured-topline"><span className="project-category">FEATURED · PRODUCT STRATEGY</span><span className="project-index">CAPSTONE / 00</span></div>
-                <h3>Calibrated Trust: Helping Users Evaluate AI-Generated Outputs</h3>
-                <p>A product strategy memo exploring how an AI experience can make assumptions, uncertainty, and knowledge gaps more legible to users.</p>
-                <div className="featured-tags"><span>AI product strategy</span><span>User trust</span><span>Research-led concept</span></div>
-                <span className="text-link">Read the original project deck <ArrowUpRight size={16} /></span>
-              </div>
-            </motion.a>
+              <SectionHeading
+                eyebrow="SELECTED WORK"
+                title={
+                  <>
+                    A few problems I’ve <em>explored.</em>
+                  </>
+                }
+                note="Original project decks from my product fellowship. Each PDF is linked as submitted; project content has not been rewritten here."
+              />
 
-            <div className="project-grid">
-              {projects.map((project) => (
-                <motion.article
-                  className={`project-card accent-${project.accent}`}
-                  key={project.key}
-                  variants={fadeUp}
-                  initial="hidden"
-                  whileInView="visible"
-                  viewport={{ once: true, amount: 0.15 }}
-                  whileHover={reduceMotion ? undefined : { y: -6 }}
-                  transition={{ duration: 0.25 }}
+              <div className="project-grid">
+
+                {/* CARD 01 — FEATURED CAPSTONE */}
+
+                <StackedCard
+                  index={0}
+                  cardRef={projectStackRefs[0]}
+                  nextCardRef={projectStackRefs[1]}
+                  className="featured-stack-card"
                 >
-                  <div className="project-card-top"><span className="project-number">{project.number}</span><span className="project-open"><ArrowUpRight size={18} /></span></div>
-                  <div className="project-graphic" aria-hidden="true"><span className="graphic-orbit" /><span className="graphic-orbit graphic-orbit-small" /><span className="graphic-cross">✳</span></div>
-                  <div className="project-card-bottom">
-                    <span className="project-category">{project.category}</span>
-                    <h3>{project.title}</h3>
-                    <p>{project.summary}</p>
-                    <div className="project-actions">
-                      <a className="project-pdf" href={openPdf(project.key)} target="_blank" rel="noreferrer"><FileText size={14} /> View original PDF <ArrowRight size={14} /></a>
-                      {project.demoUrl && <a className="project-demo" href={project.demoUrl} target="_blank" rel="noreferrer"><Sparkles size={14} /> Milestone 3 · Live demo <ArrowUpRight size={14} /></a>}
-                      {project.demoPdf && <a className="project-demo project-demo-pdf" href={openPdf(project.demoPdf)} target="_blank" rel="noreferrer"><FileText size={14} /> Milestone 3 · PDF <ArrowUpRight size={14} /></a>}
+                  <motion.a
+                    className="featured-project"
+                    href={openPdf('graduation')}
+                    target="_blank"
+                    rel="noreferrer"
+                    variants={fadeUp}
+                    initial="hidden"
+                    whileInView="visible"
+                    viewport={{ once: true, amount: 0.12 }}
+                    whileHover={reduceMotion ? undefined : { y: -4 }}
+                  >
+                    <div className="featured-art" aria-hidden="true">
+                      <div className="featured-art-ring ring-a" />
+                      <div className="featured-art-ring ring-b" />
+                      <div className="featured-art-ring ring-c" />
+
+                      <div className="featured-art-center">
+                        <span>RLL</span>
+                        <small>
+                          REASONING
+                          <br />
+                          LEGIBILITY
+                          <br />
+                          LAYER
+                        </small>
+                      </div>
+
+                      <span className="featured-art-label label-top">
+                        AI / TRUST
+                      </span>
+
+                      <span className="featured-art-label label-bottom">
+                        GRADUATION PROJECT · 2026
+                      </span>
                     </div>
-                  </div>
-                </motion.article>
-              ))}
+
+                    <div className="featured-copy">
+                      <div className="featured-topline">
+                        <span className="project-category">
+                          FEATURED · PRODUCT STRATEGY
+                        </span>
+
+                        <span className="project-index">
+                          CAPSTONE / 00
+                        </span>
+                      </div>
+
+                      <h3>
+                        Calibrated Trust: Helping Users Evaluate
+                        AI-Generated Outputs
+                      </h3>
+
+                      <p>
+                        A product strategy memo exploring how an
+                        AI experience can make assumptions,
+                        uncertainty, and knowledge gaps more
+                        legible to users.
+                      </p>
+
+                      <div className="featured-tags">
+                        <span>AI product strategy</span>
+                        <span>User trust</span>
+                        <span>Research-led concept</span>
+                      </div>
+
+                      <span className="text-link">
+                        Read the original project deck
+                        <ArrowUpRight size={16} />
+                      </span>
+                    </div>
+                  </motion.a>
+                </StackedCard>
+
+                {/* CARDS 02–07 — OTHER PROJECTS */}
+
+                {projects.map((project, index) => {
+                  const stackIndex = index + 1;
+
+                  return (
+                    <StackedCard
+                      key={project.key}
+                      index={stackIndex}
+                      cardRef={projectStackRefs[stackIndex]}
+                      nextCardRef={projectStackRefs[stackIndex + 1]}
+                      className="project-stack-card"
+                    >
+                      <motion.article
+                        className={`project-card accent-${project.accent}`}
+                        variants={fadeUp}
+                        initial="hidden"
+                        whileInView="visible"
+                        viewport={{
+                          once: true,
+                          amount: 0.12,
+                        }}
+                        whileHover={
+                          reduceMotion ? undefined : { y: -4 }
+                        }
+                      >
+                        <div className="project-card-top">
+                          <span className="project-number">
+                            {project.number}
+                          </span>
+
+                          <span className="project-open">
+                            <ArrowUpRight size={18} />
+                          </span>
+                        </div>
+
+                        <div
+                          className="project-graphic"
+                          aria-hidden="true"
+                        >
+                          <span className="graphic-orbit" />
+
+                          <span className="graphic-orbit graphic-orbit-small" />
+
+                          <span className="graphic-cross">
+                            ✳
+                          </span>
+                        </div>
+
+                        <div className="project-card-bottom">
+                          <span className="project-category">
+                            {project.category}
+                          </span>
+
+                          <h3>{project.title}</h3>
+
+                          <p>{project.summary}</p>
+
+                          <div className="project-actions">
+                            <a
+                              className="project-pdf"
+                              href={openPdf(project.key)}
+                              target="_blank"
+                              rel="noreferrer"
+                            >
+                              <FileText size={14} />
+                              View original PDF
+                              <ArrowRight size={14} />
+                            </a>
+
+                            {project.demoUrl && (
+                              <a
+                                className="project-demo"
+                                href={project.demoUrl}
+                                target="_blank"
+                                rel="noreferrer"
+                              >
+                                <Sparkles size={14} />
+                                Milestone 3 · Live demo
+                                <ArrowUpRight size={14} />
+                              </a>
+                            )}
+
+                            {project.demoPdf && (
+                              <a
+                                className="project-demo project-demo-pdf"
+                                href={openPdf(project.demoPdf)}
+                                target="_blank"
+                                rel="noreferrer"
+                              >
+                                <FileText size={14} />
+                                Milestone 3 · PDF
+                                <ArrowUpRight size={14} />
+                              </a>
+                            )}
+                          </div>
+                        </div>
+                      </motion.article>
+                    </StackedCard>
+                  );
+                })}
+
+              </div>
             </div>
-          </div>
         </section>
 
-        <section className="section-wrap experience-section" id="experience">
-          <SectionHeading eyebrow="THE JOURNEY SO FAR" title={<>From shipping code to <em>shaping products.</em></>} note="A progression through software development, client-facing delivery, and product ownership." />
-          <div className="experience-layout">
-            <div className="experience-intro">
-              <div className="experience-icon"><BriefcaseBusiness size={20} /></div>
-              <p>My engineering background helps me collaborate deeply with technical teams. My product role gives me the opportunity to connect that execution to customer and business needs.</p>
-              <a href={`${import.meta.env.BASE_URL}assets/aman-chandel-resume.pdf`} target="_blank" rel="noreferrer" className="inline-link">Full experience in my resume <ArrowUpRight size={15} /></a>
-            </div>
-            <div className="timeline">
-              {experience.map((item, index) => (
-                <motion.article className="timeline-item" key={`${item.company}-${item.role}`} variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.12 }}>
-                  <div className="timeline-marker"><span className={index === 0 ? 'marker-current' : ''} /></div>
-                  <div className="timeline-content">
-                    <div className="timeline-meta"><span>{item.period}</span><span className="timeline-location"><MapPin size={12} /> {item.location}</span></div>
-                    <div className="timeline-title-row"><h3>{item.role}</h3><span className={`role-type role-${item.kind}`}>{item.kind === 'product' ? 'PRODUCT' : item.kind === 'freelance' ? 'INDEPENDENT' : 'ENGINEERING'}</span></div>
-                    <h4>{item.company}</h4>
-                    <ul>{item.bullets.map((bullet) => <li key={bullet}>{bullet}</li>)}</ul>
+        <section
+              className="section-wrap experience-section"
+              id="experience"
+            >
+              <SectionHeading
+                eyebrow="THE JOURNEY SO FAR"
+                title={
+                  <>
+                    From shipping code to <em>shaping products.</em>
+                  </>
+                }
+                note="A progression through software development, client-facing delivery, and product ownership."
+              />
+
+              <div className="experience-layout">
+
+                <div className="experience-intro">
+                  <div className="experience-icon">
+                    <BriefcaseBusiness size={20} />
                   </div>
-                </motion.article>
-              ))}
-            </div>
-          </div>
+
+                  <p>
+                    My engineering background helps me collaborate
+                    deeply with technical teams. My product role
+                    gives me the opportunity to connect that
+                    execution to customer and business needs.
+                  </p>
+
+                  <a
+                    href={RESUME_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-link"
+                  >
+                    Full experience in my resume
+                    <ArrowUpRight size={15} />
+                  </a>
+                </div>
+
+                <div className="timeline">
+
+                  {experience.map((item, index) => (
+                    <StackedCard
+                      key={`${item.company}-${item.role}`}
+                      index={index}
+                      cardRef={experienceStackRefs[index]}
+                      nextCardRef={experienceStackRefs[index + 1]}
+                      className="experience-stack-card"
+                    >
+                      <motion.article
+                        className="timeline-item"
+                        variants={fadeUp}
+                        initial="hidden"
+                        whileInView="visible"
+                        viewport={{
+                          once: true,
+                          amount: 0.12,
+                        }}
+                      >
+                        <div className="timeline-marker">
+                          <span
+                            className={
+                              index === 0
+                                ? 'marker-current'
+                                : ''
+                            }
+                          />
+                        </div>
+
+                        <div className="timeline-content">
+
+                          <div className="timeline-meta">
+                            <span>{item.period}</span>
+
+                            <span className="timeline-location">
+                              <MapPin size={12} />
+                              {item.location}
+                            </span>
+                          </div>
+
+                          <div className="timeline-title-row">
+                            <h3>{item.role}</h3>
+
+                            <span
+                              className={`role-type role-${item.kind}`}
+                            >
+                              {item.kind === 'product'
+                                ? 'PRODUCT'
+                                : item.kind === 'freelance'
+                                  ? 'INDEPENDENT'
+                                  : 'ENGINEERING'}
+                            </span>
+                          </div>
+
+                          <h4>{item.company}</h4>
+
+                          <ul>
+                            {item.bullets.map((bullet) => (
+                              <li key={bullet}>{bullet}</li>
+                            ))}
+                          </ul>
+
+                        </div>
+                      </motion.article>
+                    </StackedCard>
+                  ))}
+
+                </div>
+              </div>
         </section>
 
         <section className="toolkit-section" id="toolkit">
